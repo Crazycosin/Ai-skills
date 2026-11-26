@@ -37,9 +37,9 @@
 
 问题**解决之后**把过程写成结论先行、证据可复现的复盘；代码 bug 与环境、驱动、构建、跨团队协作问题均适用，排查中不触发。固定七节：现象（报错原文＋伴生现象＋复现/不复现条件）、排查思路（分层图）、逐层过程与证据（实验/结果/结论三列）、根因→表象因果链、各层状态表、结论与行动、方法论。硬性要求：无结果的实验也要写（排除项）、推测标「待验证」、每行状态须有验证手段、输出独立 md 文件。
 
-### 6. [inverse-fundamental-tracker](./inverse-fundamental-tracker-v2/inverse-fundamental-tracker_v2.3_SKILL.md) · 逆向基本面跟踪框架 v2.3
+### 6. [inverse-fundamental-tracker](./inverse-fundamental-tracker-v2/skills/inverse-fundamental-tracker/SKILL.md) · 逆向基本面跟踪框架 v2.7
 
-面向 A 股及上市公司的持续跟踪，回答前景、财报复盘、持仓、止损止盈、下一验证节点等。原则是「先找能证伪逻辑的证据，再看上涨空间」：证据按公司原始披露 > 行业高频数据 > 海外同行 > 反方证据 > 券商研报（降权）分级。流程含行业认可度独立判断、单季环比拆解、吨利润/价差趋势、FCF 与 Capex、价格与基本面分离、估值路径、熊牛情景、红黄绿灯与评分。新增定价归因、题材穿透与组合仓位风控。
+面向 A 股及上市公司的持续跟踪，回答前景、财报复盘、持仓、止损止盈、下一验证节点等。原则是「先找能证伪逻辑的证据，再看上涨空间」：证据按公司原始披露 > 行业高频数据 > 海外同行 > 反方证据 > 券商研报（降权）分级。主文件只留流程图、输出框架与十条硬约束，细则拆到 `references/`：`valuation.md`（估值路径、目标回报倒推买价、盈利分段）、`industry-table.md`（海内外规模量化对照）、`risk.md`（组合风控、基线锁定、增量去重）、`cases.md`（冻结案例）。v2.7 新增 A 股特有风险、口径与时效定义、基线落盘约定；评分由 10 分制改为四维分档。
 
 ## 怎么选
 
@@ -60,20 +60,29 @@
 Ai-skills/
 ├── readme.md
 ├── LICENSE
+├── data/
+│   └── inverse-fundamental-tracker/
+│       └── 300690/
+│           ├── baseline-v1.0.md
+│           └── ledger.md
 ├── code-answer-style-v1/skills/code-answer-style/SKILL.md
 ├── code-reader-v1/skills/code-reader/SKILL.md
 ├── concept-explainer-v1/skills/concept-explainer/SKILL.md
 ├── Google cpp code style-v1/skills/google-cpp-code-style/SKILL.md
 ├── Issue postmortem-v1/skills/issue-postmortem/SKILL.md
-└── inverse-fundamental-tracker-v2/inverse-fundamental-tracker_v2.3_SKILL.md
+└── inverse-fundamental-tracker-v2/
+    └── skills/inverse-fundamental-tracker/
+        ├── SKILL.md
+        └── references/{valuation,industry-table,risk,cases}.md
 ```
 
 ## 使用说明
 
 - 每个目录是一个独立 skill 包，`SKILL.md` 即入口；将它放入所用 Agent 工具的 skills 目录即可加载，frontmatter 中的 `description` 定义了自动触发条件。
-- `inverse-fundamental-tracker-v2` 目前是平铺的单文件（v2.3），没有 `skills/<name>/` 包裹层；若宿主要求标准结构，把该文件复制/重命名为 `SKILL.md` 并放进对应 skill 目录即可。
+- 持久化数据按技能名存放在仓库根目录的 `data/<skill-name>/`。个股研究按股票代码继续分目录，基线和证据账本一起提交到 Git 即可随仓库迁移。 [双一科技基线](./data/inverse-fundamental-tracker/300690/baseline-v1.0.md) · [证据账本](./data/inverse-fundamental-tracker/300690/ledger.md)
+- Codex 等读取 `AGENTS.md` 的宿主：根目录 `AGENTS.md` 是路由表，各包另有自己的 `AGENTS.md`（如 `inverse-fundamental-tracker-v2/AGENTS.md`）。这类宿主会忽略 frontmatter，从入口文件的正文一级标题开始读即可。
 - `google-cpp-code-style` 主文件索引了 `references/` 细则与 `assets/` 配置，但本仓库当前只收录了 `SKILL.md` 主文件，需要完整细则时按文末索引补齐。
-- 所有内容均为方法论与表达规则，不含行情、代码或日志数据；金融类输出不构成投资建议。
+- 各技能包收录方法论与表达规则。个股研究记录位于 `data/`，金融类输出不构成投资建议。
 
 ## 许可
 
