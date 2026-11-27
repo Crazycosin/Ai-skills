@@ -13,7 +13,7 @@
 | `concept-explainer-v1` | concept-explainer | 讲清一个概念/原理 |
 | `Google cpp code style-v1` | google-cpp-code-style | C++ 写改审规范 |
 | `Issue postmortem-v1` | issue-postmortem | 排查后的复盘文档 |
-| `inverse-fundamental-tracker-v2` | inverse-fundamental-tracker | 股票逆向基本面跟踪 |
+| `inverse-fundamental-tracker-v2` | inverse-fundamental-tracker | 独立行业周期模型与股票逆向基本面跟踪 |
 
 ## Skill 介绍
 
@@ -37,9 +37,9 @@
 
 问题**解决之后**把过程写成结论先行、证据可复现的复盘；代码 bug 与环境、驱动、构建、跨团队协作问题均适用，排查中不触发。固定七节：现象（报错原文＋伴生现象＋复现/不复现条件）、排查思路（分层图）、逐层过程与证据（实验/结果/结论三列）、根因→表象因果链、各层状态表、结论与行动、方法论。硬性要求：无结果的实验也要写（排除项）、推测标「待验证」、每行状态须有验证手段、输出独立 md 文件。
 
-### 6. [inverse-fundamental-tracker](./inverse-fundamental-tracker-v2/skills/inverse-fundamental-tracker/SKILL.md) · 逆向基本面跟踪框架 v2.7
+### 6. [inverse-fundamental-tracker](./inverse-fundamental-tracker-v2/skills/inverse-fundamental-tracker/SKILL.md) · 逆向基本面跟踪框架 v3.2
 
-面向 A 股及上市公司的持续跟踪，回答前景、财报复盘、持仓、止损止盈、下一验证节点等。原则是「先找能证伪逻辑的证据，再看上涨空间」：证据按公司原始披露 > 行业高频数据 > 海外同行 > 反方证据 > 券商研报（降权）分级。主文件只留流程图、输出框架与十条硬约束，细则拆到 `references/`：`valuation.md`（估值路径、目标回报倒推买价、盈利分段）、`industry-table.md`（海内外规模量化对照）、`risk.md`（组合风控、基线锁定、增量去重）、`cases.md`（冻结案例）。v2.7 新增 A 股特有风险、口径与时效定义、基线落盘约定；评分由 10 分制改为四维分档。
+面向独立行业研究与 A 股及其他上市公司的持续跟踪，回答行业周期、个股前景、财报复盘、持仓、止损止盈、下一验证节点等。原则是「先找能证伪逻辑的证据，再看上涨空间」。先建立或复用独立行业基线，再传导到个股；行业报告采用 I01–I08，个股报告采用十项框架。v3.2 纳入价值修复/产业拐点/成长重估三路线、六维通用及路线加权评分、四类安全边际、估值生命周期与领先证据、五周期/容量轨迹/动态历史锚。行业、公司、Skill 各自版本化，组合风控、证据去重与基线锁定继续有效，权重和历史样本规范不代表已回测。细则按需读取 `references/`，可复制的行业档案模板位于 `assets/industry-cycle-baseline.md`；包目录名保留不变。
 
 ## 怎么选
 
@@ -50,7 +50,7 @@
 | 问一个术语、原理、区别（无具体代码） | concept-explainer |
 | 写 / 改 / review C++ | google-cpp-code-style（叠加 code-answer-style） |
 | 坑已填完，要沉淀或发给上游/供应商 | issue-postmortem |
-| 个股基本面、财报、持仓与仓位 | inverse-fundamental-tracker |
+| 行业周期模型建档/更新/比较、个股基本面、财报、持仓与仓位 | inverse-fundamental-tracker |
 
 分工要点：`code-reader` 继承 `code-answer-style` 的表达规则，但 WHY 部分必须展开；`concept-explainer` 处理无具体代码的概念问题；`issue-postmortem` 只在排查收尾使用。风格类与任务类 skill 可以同时生效。
 
@@ -59,6 +59,8 @@
 ```text
 Ai-skills/
 ├── readme.md
+├── AGENTS.md
+├── skill_tpl.md
 ├── LICENSE
 ├── data/
 │   └── inverse-fundamental-tracker/
@@ -71,15 +73,28 @@ Ai-skills/
 ├── Google cpp code style-v1/skills/google-cpp-code-style/SKILL.md
 ├── Issue postmortem-v1/skills/issue-postmortem/SKILL.md
 └── inverse-fundamental-tracker-v2/
+    ├── AGENTS.md
     └── skills/inverse-fundamental-tracker/
         ├── SKILL.md
-        └── references/{valuation,industry-table,risk,cases}.md
+        ├── references/
+        │   ├── valuation.md
+        │   ├── industry-table.md
+        │   ├── industry-cycle.md
+        │   ├── industry-model.md
+        │   ├── investment-routes.md
+        │   ├── lifecycle.md
+        │   ├── reporting.md
+        │   ├── risk.md
+        │   └── cases.md
+        └── assets/industry-cycle-baseline.md
 ```
 
 ## 使用说明
 
 - 每个目录是一个独立 skill 包，`SKILL.md` 即入口；将它放入所用 Agent 工具的 skills 目录即可加载，frontmatter 中的 `description` 定义了自动触发条件。
 - 持久化数据按技能名存放在仓库根目录的 `data/<skill-name>/`。个股研究按股票代码继续分目录，基线和证据账本一起提交到 Git 即可随仓库迁移。 [双一科技基线](./data/inverse-fundamental-tracker/300690/baseline-v1.0.md) · [证据账本](./data/inverse-fundamental-tracker/300690/ledger.md)
+- 行业库按需建立在 `data/inverse-fundamental-tracker/industry/<industry_id>/`，保存当前档案、不可变版本与证据；`industry/index.md` 管理索引，`impact_queue.md` 记录关联公司待复核状态。这是存储约定，当前规则更新不代表已建立实际行业模型。
+- 在 chat 端生成新技能或更新规则包时，可复制 [skill_tpl.md](./skill_tpl.md) 的指令，要求 agent 交付当前目录布局下的完整文件集及根路由/介绍条目。
 - Codex 等读取 `AGENTS.md` 的宿主：根目录 `AGENTS.md` 是路由表，各包另有自己的 `AGENTS.md`（如 `inverse-fundamental-tracker-v2/AGENTS.md`）。这类宿主会忽略 frontmatter，从入口文件的正文一级标题开始读即可。
 - `google-cpp-code-style` 主文件索引了 `references/` 细则与 `assets/` 配置，但本仓库当前只收录了 `SKILL.md` 主文件，需要完整细则时按文末索引补齐。
 - 各技能包收录方法论与表达规则。个股研究记录位于 `data/`，金融类输出不构成投资建议。
